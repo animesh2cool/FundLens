@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FundLens</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>" />
+    <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <span class="logo-icon">📈</span>
+                <span class="logo-text">FundLens</span>
+                <span class="logo-sub">Indian Mutual Fund Tracker</span>
+            </div>
+            <nav class="nav-tabs">
+                <button class="nav-btn active" data-tab="search">Search</button>
+                <button class="nav-btn" data-tab="watchlist">Watchlist</button>
+                <button class="nav-btn" data-tab="compare">Compare</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <!-- ── SEARCH TAB ── -->
+        <section id="tab-search" class="tab-content active">
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="Search fund by name (e.g. SBI Bluechip, HDFC Mid Cap…)" autocomplete="off" />
+                <button id="search-btn">Search</button>
+            </div>
+            <div id="search-results" class="results-list"></div>
+        </section>
+
+        <!-- ── WATCHLIST TAB ── -->
+        <section id="tab-watchlist" class="tab-content">
+            <div class="section-header">
+                <h2>My Watchlist</h2>
+                <span class="hint">Click a fund to view its details</span>
+            </div>
+            <div id="watchlist-container" class="results-list"></div>
+        </section>
+
+        <!-- ── COMPARE TAB ── -->
+        <section id="tab-compare" class="tab-content">
+            <div class="section-header">
+                <h2>Compare Funds</h2>
+                <span class="hint">Add up to 3 funds from search results or watchlist</span>
+            </div>
+            <div id="compare-slots" class="compare-slots">
+                <div class="compare-slot empty" data-slot="0">
+                    <span>+ Add Fund</span>
+                </div>
+                <div class="compare-slot empty" data-slot="1">
+                    <span>+ Add Fund</span>
+                </div>
+                <div class="compare-slot empty" data-slot="2">
+                    <span>+ Add Fund</span>
+                </div>
+            </div>
+            <button id="run-compare-btn" class="btn-primary" disabled>Compare</button>
+            <div id="compare-results"></div>
+        </section>
+
+        <!-- ── FUND DETAIL PANEL ── -->
+        <section id="fund-detail" class="fund-detail hidden">
+            <button id="back-btn" class="back-btn">← Back</button>
+
+            <div class="detail-header">
+                <div>
+                    <h2 id="detail-fund-name"></h2>
+                    <p id="detail-fund-meta"></p>
+                </div>
+                <div class="detail-actions">
+                    <button id="add-watchlist-btn" class="btn-secondary">☆ Add to Watchlist</button>
+                    <button id="add-compare-btn" class="btn-secondary">⚖ Add to Compare</button>
+                </div>
+            </div>
+
+            <!-- Metrics Cards -->
+            <div class="metrics-grid" id="metrics-grid"></div>
+
+            <!-- NAV Chart -->
+            <div class="chart-section">
+                <div class="chart-toolbar">
+                    <span class="chart-title">NAV History</span>
+                    <div class="range-btns">
+                        <button class="range-btn active" data-range="6m">6M</button>
+                        <button class="range-btn" data-range="1y">1Y</button>
+                        <button class="range-btn" data-range="3y">3Y</button>
+                        <button class="range-btn" data-range="all">All</button>
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="nav-chart"></canvas>
+                    <div id="chart-tooltip" class="chart-tooltip hidden"></div>
+                </div>
+            </div>
+
+            <!-- Monthly Progress Table -->
+            <div class="table-section">
+                <h3 class="section-title">Monthly Progress</h3>
+                <div class="table-wrapper">
+                    <table id="monthly-table">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Month-end NAV (₹)</th>
+                                <th>Monthly Return</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monthly-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Loading overlay -->
+    <div id="loading" class="loading hidden">
+        <div class="spinner"></div>
+        <span>Fetching data…</span>
+    </div>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="/static/js/chart.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
