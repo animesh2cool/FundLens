@@ -38,7 +38,7 @@ let chart = null;
 // ── Init ───────────────────────────────────────────────────────────────────
 document.addEventListener("DOMContentLoaded", () => {
     chart = new LineChart("nav-chart", "chart-tooltip");
-    fetchWatchlist();
+    state.watchlist = loadWatchlistFromStorage();
     bindEvents();
 });
 
@@ -188,42 +188,42 @@ function renderSearchResults(funds) {
     });
 }
 
-// ── Watchlist ──────────────────────────────────────────────────────────────
-async function fetchWatchlist() {
+// ── Watchlist (persisted in browser localStorage – works on read-only serverless hosts) ──
+const WATCHLIST_KEY = "fundlens:watchlist";
+
+function loadWatchlistFromStorage() {
     try {
-        const data = await apiFetch("/api/watchlist");
-        state.watchlist = data.watchlist;
-    } catch (err) {
-        console.error("Failed to load watchlist:", err);
+        const raw = localStorage.getItem(WATCHLIST_KEY);
+        return raw ? JSON.parse(raw) : [];
+    } catch {
+        return [];
     }
 }
 
-async function addToWatchlist(code) {
+function persistWatchlist() {
     try {
-        const res = await fetch(`/api/watchlist/add/${code}`, { method: "POST" });
-        if (!res.ok) {
-            const err = await res.json().catch(() => ({ detail: res.statusText }));
-            throw new Error(err.detail || "Request failed");
-        }
-        const data = await res.json();
-        state.watchlist = data.watchlist;
-        showToast("Added to watchlist", "success");
-        updateDetailWatchlistBtn();
+        localStorage.setItem(WATCHLIST_KEY, JSON.stringify(state.watchlist));
     } catch (err) {
-        showToast(err.message, "error");
+        console.error("Failed to persist watchlist:", err);
     }
 }
 
-async function removeFromWatchlist(code) {
-    try {
-        const res = await fetch(`/api/watchlist/remove/${code}`, { method: "DELETE" });
-        const data = await res.json();
-        state.watchlist = data.watchlist;
-        showToast("Removed from watchlist", "info");
-        updateDetailWatchlistBtn();
-    } catch (err) {
-        showToast(err.message, "error");
+function addToWatchlist(code) {
+    const c = String(code);
+    if (!state.watchlist.includes(c)) {
+        state.watchlist.push(c);
+        persistWatchlist();
     }
+    showToast("Added to watchlist", "success");
+    updateDetailWatchlistBtn();
+}
+
+function removeFromWatchlist(code) {
+    const c = String(code);
+    state.watchlist = state.watchlist.filter(x => x !== c);
+    persistWatchlist();
+    showToast("Removed from watchlist", "info");
+    updateDetailWatchlistBtn();
 }
 
 function updateDetailWatchlistBtn() {
@@ -269,7 +269,8 @@ async function refreshWatchlistTab() {
             card.querySelector(".fund-card-info").addEventListener("click", () => openFundDetail(code, "watchlist"));
             card.querySelector("[data-action='watch']").addEventListener("click", e => {
                 e.stopPropagation();
-                removeFromWatchlist(code).then(() => refreshWatchlistTab());
+                removeFromWatchlist(code);
+                refreshWatchlistTab();
             });
             card.querySelector("[data-action='compare']").addEventListener("click", e => {
                 e.stopPropagation();

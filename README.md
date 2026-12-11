@@ -10,7 +10,7 @@ Data source: [MFAPI.in](https://api.mfapi.in) — free, no API key required.
 - NAV history chart with 6M / 1Y / 3Y / All range selector
 - Monthly progress table with month-end NAV and return %
 - Performance metrics: 1M, 3M, 6M, 1Y, 3Y returns + All-Time High
-- Persistent watchlist (stored locally in `watchlist.json`)
+- Persistent watchlist (stored in your browser's localStorage — survives reloads, per-device)
 - Side-by-side comparison of up to 3 funds
 
 ---
@@ -62,9 +62,6 @@ App is available at **http://localhost:8000**
 | GET | `/` | Serves the UI |
 | GET | `/api/search?query=<name>` | Search funds by name |
 | GET | `/api/fund/{scheme_code}` | NAV history + metrics for a fund |
-| GET | `/api/watchlist` | Get watchlist |
-| POST | `/api/watchlist/add/{scheme_code}` | Add fund to watchlist |
-| DELETE | `/api/watchlist/remove/{scheme_code}` | Remove fund from watchlist |
 | GET | `/api/compare?scheme_codes=A,B,C` | Compare up to 3 funds |
 
 Interactive API docs: **http://localhost:8000/docs**
@@ -72,6 +69,6 @@ Interactive API docs: **http://localhost:8000/docs**
 ---
 
 ## Deployment Notes
-- `watchlist.json` is excluded from git (`.gitignore`). Provision it per environment or replace with a database in production.
-- For UAT/Prod, run behind a reverse proxy (Nginx / Caddy) and set `HOST`/`PORT` via environment variables.
-- The app is stateless except for `watchlist.json`. Container deployments should mount a persistent volume at the app root.
+- The app is **fully stateless**: no files are written at runtime, so it deploys cleanly to read-only/serverless platforms (Vercel, AWS Lambda, etc.).
+- The watchlist lives in the browser's localStorage — it is per-user, per-device. If you later want cross-device watchlists, back it with a database (e.g. Upstash Redis, Supabase) and re-add write endpoints.
+- For UAT/Prod behind a reverse proxy, set `HOST`/`PORT` via environment variables.
